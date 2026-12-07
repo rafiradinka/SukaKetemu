@@ -1,14 +1,14 @@
 import crypto from 'crypto';
-import { createRemoteJWKSet, jwtVerify, JWTPayload } from 'jose';
+import type { createRemoteJWKSet, JWTPayload } from 'jose';
 import { z } from 'zod';
 import { redis, REDIS_KEYS } from './redis';
 
 let cachedJwks: ReturnType<typeof createRemoteJWKSet> | null = null;
 
-function getJwks() {
+function getJwks(createJwks: typeof createRemoteJWKSet) {
   if (!cachedJwks) {
     const jwksUrl = process.env.MYSUKA_JWKS_URL || 'https://mysuka.web.id/.well-known/jwks.json';
-    cachedJwks = createRemoteJWKSet(new URL(jwksUrl));
+    cachedJwks = createJwks(new URL(jwksUrl));
   }
   return cachedJwks;
 }
@@ -124,7 +124,8 @@ export async function verifyHandoffJwt(token: string): Promise<VerifiedHandoffCl
 
   let payload: JWTPayload;
   try {
-    const verified = await jwtVerify(token, getJwks(), {
+    const { createRemoteJWKSet, jwtVerify } = await import('jose');
+    const verified = await jwtVerify(token, getJwks(createRemoteJWKSet), {
       algorithms: ['RS256'],
       issuer,
       audience: clientId,
@@ -182,7 +183,8 @@ export async function verifyBackchannelLogoutJwt(token: string) {
   const issuer = process.env.MYSUKA_ISSUER || 'https://mysuka.web.id';
   const clientId = process.env.MYSUKA_CLIENT_ID || 'sukaketemu';
 
-  const { payload } = await jwtVerify(token, getJwks(), {
+  const { createRemoteJWKSet, jwtVerify } = await import('jose');
+  const { payload } = await jwtVerify(token, getJwks(createRemoteJWKSet), {
     algorithms: ['RS256'],
     issuer,
     audience: clientId,
