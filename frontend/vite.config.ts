@@ -55,7 +55,10 @@ export default defineConfig(({ isPreview }) => ({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        navigateFallbackDenylist: [/^\/sukaketemu\/sso-callback/, /^\/sukaketemu\/api\/sso/],
+        navigateFallbackDenylist: [
+          /^\/sukaketemu\/sso-callback/,
+          /^\/sukaketemu\/api(?:[/?]|$)/,
+        ],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname === '/sukaketemu/api/reports',

@@ -143,7 +143,7 @@ export const LocationsManagerPanel: React.FC<LocationsManagerPanelProps> = ({
   const {
     containerRef: editDialogRef,
     handleBackdropMouseDown: handleEditBackdropMouseDown,
-  } = useDialogA11y(Boolean(editRoom), () => {
+  } = useDialogA11y<HTMLFormElement>(Boolean(editRoom), () => {
     if (!isUpdating) setEditRoom(null)
   })
   const {
@@ -716,7 +716,7 @@ export const LocationsManagerPanel: React.FC<LocationsManagerPanelProps> = ({
           aria-labelledby="edit-room-title"
         >
           <form
-            ref={editDialogRef as React.RefObject<HTMLFormElement>}
+            ref={editDialogRef}
             onSubmit={handleUpdateRoom}
             className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 border border-slate-200 shadow-lg flex flex-col gap-4 text-left"
           >
